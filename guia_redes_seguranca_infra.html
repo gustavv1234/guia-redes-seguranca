@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Base de Redes, Segurança & Infra</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0f14;--surface:#161820;--surface2:#1e2130;--border:#2a2d3e;
+  --accent:#4f9cf9;--accent2:#6ee7b7;--accent3:#f97316;--accent4:#a78bfa;
+  --text:#e2e8f0;--muted:#7c8498;--danger:#f87171;
+  --mono:'JetBrains Mono',monospace;--sans:'Syne',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.6}
+.nav{display:flex;gap:4px;padding:12px;background:var(--surface);border-bottom:1px solid var(--border);flex-wrap:wrap;position:sticky;top:0;z-index:100}
+.nav-btn{padding:6px 14px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;letter-spacing:0.03em}
+.nav-btn:hover{color:var(--text);border-color:var(--accent)}
+.nav-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.page{display:none;padding:20px;max-width:900px;margin:0 auto}
+.page.active{display:block}
+h1{font-size:26px;font-weight:800;margin-bottom:6px}
+h2{font-size:18px;font-weight:700;margin:24px 0 10px}
+h3{font-size:14px;font-weight:700;margin:16px 0 8px;color:var(--accent);letter-spacing:0.05em;text-transform:uppercase}
+.subtitle{color:var(--muted);font-size:13px;margin-bottom:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px}
+.card-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.tag{font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;letter-spacing:0.08em;text-transform:uppercase;font-family:var(--mono)}
+.tag-teoria{background:#1e3a5f;color:var(--accent)}
+.tag-lab{background:#1a3a2a;color:var(--accent2)}
+.tag-alerta{background:#3a1e1e;color:var(--danger)}
+.tag-cmd{background:#2a1e3a;color:var(--accent4)}
+.code-block{background:#0a0c10;border:1px solid var(--border);border-radius:8px;padding:14px;font-family:var(--mono);font-size:12px;color:#a9b7d0;overflow-x:auto;margin:10px 0;line-height:1.8;position:relative;white-space:pre}
+.comment{color:#4a5568}
+.cmd{color:var(--accent2)}
+.flag{color:var(--accent3)}
+.output{color:var(--muted)}
+.highlight{color:#fbbf24}
+.copy-btn{position:absolute;top:8px;right:8px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-size:10px;padding:3px 8px;border-radius:4px;cursor:pointer;font-family:var(--mono);transition:all 0.2s}
+.copy-btn:hover{color:var(--text)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.layer-stack{display:flex;flex-direction:column;gap:3px;margin:10px 0}
+.layer{padding:10px 14px;border-radius:6px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:all 0.2s;border:1px solid transparent}
+.layer:hover{border-color:var(--border)}
+.layer-7{background:#1a2535}.layer-6{background:#1a2530}.layer-5{background:#192535}
+.layer-4{background:#162538}.layer-3{background:#14263a}.layer-2{background:#12273c}.layer-1{background:#10273e}
+.layer-name{font-weight:700;font-size:13px}
+.layer-info{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.layer-num{font-size:20px;font-weight:800;opacity:0.3}
+.layer-detail{display:none;padding:10px 14px;background:var(--surface2);border-radius:6px;margin-top:3px;font-size:12px;color:var(--muted);border-left:2px solid var(--accent)}
+.layer-detail.open{display:block}
+.attack-map{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.attack-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;cursor:pointer;transition:all 0.2s}
+.attack-card:hover{border-color:var(--accent3)}
+.attack-port{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--accent3);margin-bottom:4px}
+.attack-proto{font-size:12px;font-weight:700;margin-bottom:4px}
+.attack-vuln{font-size:11px;color:var(--muted)}
+.detail-panel{background:#0a0c10;border:1px solid var(--border);border-radius:8px;padding:14px;margin-top:10px;display:none}
+.detail-panel.open{display:block}
+.roadmap-step{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--border)}
+.step-circle{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0}
+.step-current{background:var(--accent);color:#fff}
+.step-todo{background:var(--surface2);color:var(--muted);border:2px solid var(--border)}
+.step-content h4{font-size:14px;font-weight:700;margin-bottom:4px}
+.step-content p{font-size:12px;color:var(--muted)}
+.badge{display:inline-block;font-size:10px;font-family:var(--mono);padding:2px 7px;border-radius:3px;margin-left:6px;vertical-align:middle}
+.badge-easy{background:#1a3a2a;color:var(--accent2)}
+.badge-med{background:#2a2a1a;color:#fbbf24}
+.badge-hard{background:#3a1a1a;color:var(--danger)}
+p{color:var(--muted);font-size:13px;margin-bottom:8px}
+p strong{color:var(--text)}
+.inline-cmd{font-family:var(--mono);font-size:11px;background:var(--surface2);padding:2px 6px;border-radius:3px;color:var(--accent2)}
+.sep{height:1px;background:var(--border);margin:20px 0}
+.home-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:20px 0}
+.home-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:all 0.2s}
+.home-card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.home-card-icon{font-size:24px;margin-bottom:8px}
+.home-card-title{font-weight:700;font-size:15px;margin-bottom:4px}
+.home-card-desc{font-size:12px;color:var(--muted)}
+.module-count{font-size:10px;font-family:var(--mono);color:var(--accent);margin-top:8px}
+.progress-bar{height:4px;background:var(--border);border-radius:2px;margin:20px 0 8px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;transition:width 0.3s}
+.checklist{list-style:none}
+.checklist li{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.checklist li:last-child{border-bottom:none}
+.check{width:18px;height:18px;border-radius:4px;border:2px solid var(--border);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;transition:all 0.2s;margin-top:1px}
+.check.done{background:var(--accent2);border-color:var(--accent2);color:#000}
+.handshake-grid{display:grid;grid-template-columns:1fr 40px 1fr;gap:0;align-items:start}
+.scenario-box{background:var(--surface2);border:1px dashed var(--border);border-radius:8px;padding:14px;margin:10px 0}
+.scenario-title{font-size:12px;font-weight:700;color:var(--accent3);letter-spacing:0.05em;text-transform:uppercase;margin-bottom:8px}
+@media(max-width:600px){.grid-2,.attack-map,.home-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="goto('home')">Início</button>
+  <button class="nav-btn" onclick="goto('modelo')">OSI / TCP-IP</button>
+  <button class="nav-btn" onclick="goto('protocolos')">Protocolos</button>
+  <button class="nav-btn" onclick="goto('handshake')">TCP & Handshake</button>
+  <button class="nav-btn" onclick="goto('infra')">Serviços & Infra</button>
+  <button class="nav-btn" onclick="goto('lab')">Lab Prático</button>
+  <button class="nav-btn" onclick="goto('roadmap')">Roadmap</button>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="page active">
+  <div style="padding:10px 0 0">
+    <h1>Base de Redes, Segurança &amp; Infra</h1>
+    <p class="subtitle">Guia completo — teoria + laboratório prático. Navega pelos módulos na ordem ou pelo que precisar.</p>
+    <div class="home-grid">
+      <div class="home-card" onclick="goto('modelo')">
+        <div class="home-card-icon">📶</div>
+        <div class="home-card-title">Modelo OSI &amp; TCP/IP</div>
+        <div class="home-card-desc">As camadas da rede por dentro. O que cada uma faz e onde falhas acontecem.</div>
+        <div class="module-count">7 camadas detalhadas · clicáveis</div>
+      </div>
+      <div class="home-card" onclick="goto('protocolos')">
+        <div class="home-card-icon">🔌</div>
+        <div class="home-card-title">Protocolos em Detalhe</div>
+        <div class="home-card-desc">DNS, HTTP, ICMP, ARP, SNMP — como funcionam por dentro e onde são abusados.</div>
+        <div class="module-count">5 protocolos com exemplos</div>
+      </div>
+      <div class="home-card" onclick="goto('handshake')">
+        <div class="home-card-icon">🤝</div>
+        <div class="home-card-title">TCP: Handshake &amp; Flags</div>
+        <div class="home-card-desc">O que acontece byte a byte. SYN, ACK, RST e o que cada flag significa em segurança.</div>
+        <div class="module-count">Visual + teoria + Wireshark</div>
+      </div>
+      <div class="home-card" onclick="goto('infra')">
+        <div class="home-card-icon">🖥️</div>
+        <div class="home-card-title">Serviços &amp; Infraestrutura</div>
+        <div class="home-card-desc">SMB, SSH, FTP, SNMP, RDP — portas, funções e como cada um pode ser explorado.</div>
+        <div class="module-count">Mapa de portas interativo</div>
+      </div>
+      <div class="home-card" onclick="goto('lab')">
+        <div class="home-card-icon">⚗️</div>
+        <div class="home-card-title">Laboratório Prático</div>
+        <div class="home-card-desc">Exercícios reais com Nmap, Netcat e Wireshark. Comandos explicados linha a linha.</div>
+        <div class="module-count">Checklist de progresso</div>
+      </div>
+      <div class="home-card" onclick="goto('roadmap')">
+        <div class="home-card-icon">🗺️</div>
+        <div class="home-card-title">Roadmap de Estudo</div>
+        <div class="home-card-desc">Sequência exata para ir do zero ao lab de pentest de infra com seu perfil.</div>
+        <div class="module-count">6 fases + recursos gratuitos</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="tag tag-alerta">aviso</span></div>
+      <p><strong>Todo conteúdo aqui é para estudo em ambientes controlados.</strong> Nunca aplique técnicas ofensivas em sistemas sem autorização expressa. Bug Bounty e labs como HTB e TryHackMe são os ambientes certos.</p>
+    </div>
+  </div>
+</div>
+
+<!-- OSI -->
+<div id="modelo" class="page">
+  <h1>Modelo OSI &amp; TCP/IP</h1>
+  <p class="subtitle">Clica em cada camada para expandir a explicação e exemplos de segurança.</p>
+  <h2>As 7 camadas do OSI</h2>
+  <div class="layer-stack">
+    <div class="layer layer-7" onclick="toggleLayer('l7')">
+      <div><span class="layer-name">Aplicação</span><br><span class="layer-info">HTTP, FTP, DNS, SMTP, SSH</span></div>
+      <div class="layer-num">7</div>
+    </div>
+    <div id="l7" class="layer-detail">
+      <strong style="color:var(--text)">O que é:</strong> Onde o usuário interage. Protocolos que aplicações usam diretamente.<br><br>
+      <strong style="color:var(--text)">Em segurança:</strong> SQL injection, XSS, falhas de autenticação HTTP, enumeração DNS. A maioria dos ataques web vive aqui.<br><br>
+      <strong style="color:var(--text)">Exemplo:</strong> Um curl numa URL é uma requisição de camada 7.
+    </div>
+
+    <div class="layer layer-6" onclick="toggleLayer('l6')">
+      <div><span class="layer-name">Apresentação</span><br><span class="layer-info">TLS/SSL, encoding, compressão</span></div>
+      <div class="layer-num">6</div>
+    </div>
+    <div id="l6" class="layer-detail">
+      <strong style="color:var(--text)">O que é:</strong> Traduz dados — criptografia, encoding (UTF-8, Base64), compressão.<br><br>
+      <strong style="color:var(--text)">Em segurança:</strong> TLS/SSL vive aqui. Ataques BEAST, POODLE e downgrade de protocolo exploram fraquezas nessa camada.<br><br>
+      <strong style="color:var(--text)">Exemplo:</strong> O cadeado do HTTPS é negociado aqui.
+    </div>
+
+    <div class="layer layer-5" onclick="toggleLayer('l5')">
+      <div><span class="layer-name">Sessão</span><br><span class="layer-info">NetBIOS, RPC, autenticação de sessão</span></div>
+      <div class="layer-num">5</div>
+    </div>
+    <div id="l5" class="layer-detail">
+      <strong style="color:var(--text)">O que é:</strong> Gerencia sessões entre hosts — abre, mantém e encerra conexões de forma organizada.<br><br>
+      <strong style="color:var(--text)">Em segurança:</strong> Session hijacking (roubo de sessão). SMB negocia sessões aqui. Kerberos (Active Directory) opera nessa camada.<br><br>
+      <strong style="color:var(--text)">Exemplo:</strong> Quando você faz login num servidor e a sessão fica ativa, é camada 5 gerenciando isso.
+    </div>
+
+    <div class="layer layer-4" onclick="toggleLayer('l4')">
+      <div><span class="layer-name">Transporte</span><br><span class="layer-info">TCP, UDP — portas, segmentação</span></div>
+      <div class="layer-num">4</div>
+    </div>
+    <div id="l4" class="layer-detail">
+      <strong style="color:var(--text)">O que é:</strong> Entrega de dados de ponta a ponta. TCP garante entrega (com confirmação), UDP não garante mas é mais rápido.<br><br>
+      <strong style="color:var(--text)">Em segurança:</strong> Scanning de portas (Nmap) opera aqui. SYN flood, port knocking, firewall evasion. A diferença entre SYN scan e Connect scan está nesta camada.<br><br>
+      <strong style="color:var(--text)">Portas:</strong> 0–1023 = well-known | 1024–49151 = registradas | 49152+ = dinâmicas.
+    </div>
+
+    <div class="layer layer-3" onclick="toggleLayer('l3')">
+      <div><span class="layer-name">Rede</span><br><span class="layer-info">IP, ICMP, roteamento</span></div>
+      <div class="layer-num">3</div>
+    </div>
+    <div id="l3" class="layer-detail">
+      <strong style="color:var(--text)">O que é:</strong> Endereçamento lógico (IP) e roteamento de pacotes entre redes diferentes.<br><br>
+      <strong style="color:var(--text)">Em segurança:</strong> IP spoofing, ICMP tunneling, traceroute (mapeamento de rede), fragmentação de pacotes para evadir firewalls.<br><br>
+      <strong style="color:var(--text)">Ferramentas:</strong> ping e traceroute operam na camada 3.
+    </div>
+
+    <div class="layer layer-2" onclick="toggleLayer('l2')">
+      <div><span class="layer-name">Enlace</span><br><span class="layer-info">Ethernet, MAC, ARP, switches</span></div>
+      <div class="layer-num">2</div>
+    </div>
+    <div id="l2" class="layer-detail">
+      <strong style="color:var(--text)">O que é:</strong> Comunicação dentro da mesma rede local. Usa endereços MAC, não IP.<br><br>
+      <strong style="color:var(--text)">Em segurança:</strong> ARP spoofing (envenenar a tabela ARP para interceptar tráfego — Man-in-the-Middle). MAC flooding em switches. 802.1Q VLAN hopping.<br><br>
+      <strong style="color:var(--text)">Importante:</strong> ARP não tem autenticação — qualquer host pode mentir "sou o gateway".
+    </div>
+
+    <div class="layer layer-1" onclick="toggleLayer('l1')">
+      <div><span class="layer-name">Física</span><br><span class="layer-info">Cabos, sinais, bits brutos</span></div>
+      <div class="layer-num">1</div>
+    </div>
+    <div id="l1" class="layer-detail">
+      <strong style="color:var(--text)">O que é:</strong> Transmissão de bits como sinais elétricos, ópticos ou sem fio.<br><br>
+      <strong style="color:var(--text)">Em segurança:</strong> Rubber ducky (dispositivos USB maliciosos), escuta de cabos físicos, ataques a redes Wi-Fi. Promiscuous mode em placas de rede para sniffing.<br><br>
+      <strong style="color:var(--text)">Contexto:</strong> Wireshark captura a partir desta camada.
+    </div>
+  </div>
+
+  <div class="sep"></div>
+  <h2>TCP/IP vs OSI — a diferença prática</h2>
+  <div class="card">
+    <p>O modelo TCP/IP é o que existe de verdade na internet. O OSI é o modelo teórico de referência. Na prática:</p>
+    <div class="code-block"><span class="comment"># OSI → TCP/IP (mapeamento)</span>
+Camadas 7, 6, 5  →  Aplicação  (HTTP, FTP, DNS, SSH...)
+Camada 4         →  Transporte (TCP, UDP)
+Camada 3         →  Internet   (IP, ICMP)
+Camadas 2, 1     →  Acesso     (Ethernet, Wi-Fi)</div>
+    <p>Quando alguém diz "é um problema de camada 3", significa IP/roteamento. "Camada 7" significa a aplicação em si. Essa linguagem é usada em todo ambiente de NOC e pentest.</p>
+  </div>
+</div>
+
+<!-- PROTOCOLOS -->
+<div id="protocolos" class="page">
+  <h1>Protocolos em Detalhe</h1>
+  <p class="subtitle">Como cada protocolo funciona internamente — e onde é abusado.</p>
+
+  <h2>DNS — Domain Name System</h2>
+  <div class="card">
+    <div class="card-header"><span class="tag tag-teoria">teoria</span></div>
+    <p><strong>O que faz:</strong> Traduz nomes (google.com) em endereços IP. É o catálogo telefônico da internet.</p>
+    <p><strong>Como funciona:</strong> Consulta recursiva — seu PC pergunta ao Resolver local → Root Server → TLD Server → Authoritative Server → resposta.</p>
+    <div class="code-block"><span class="comment"># Tipos de registro DNS</span>
+A       → nome para IPv4        (google.com → 142.250.79.46)
+AAAA    → nome para IPv6
+MX      → servidor de e-mail
+CNAME   → alias para outro nome
+PTR     → IP para nome (reverse DNS)
+TXT     → texto livre (SPF, DKIM, verificações)
+NS      → servidores autoritativos do domínio</div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="tag tag-lab">segurança</span></div>
+    <p><strong>DNS Enumeration:</strong> Encontrar subdomínios, servidores de e-mail e infraestrutura de um alvo só consultando DNS público.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copiar</button><span class="comment"># Consulta básica</span>
+<span class="cmd">dig</span> google.com A
+<span class="cmd">dig</span> google.com MX
+<span class="cmd">nslookup</span> google.com
+
+<span class="comment"># Zone transfer — se o servidor permitir, retorna TODOS os registros</span>
+<span class="cmd">dig</span> axfr @ns1.alvo.com alvo.com
+<span class="comment"># Falha de configuração gravíssima — expõe toda a infraestrutura</span></div>
+  </div>
+
+  <div class="sep"></div>
+  <h2>ARP — Address Resolution Protocol</h2>
+  <div class="card">
+    <div class="card-header"><span class="tag tag-teoria">teoria</span></div>
+    <p><strong>O que faz:</strong> Descobre o MAC address de um IP dentro da mesma rede local. Opera na camada 2.</p>
+    <p><strong>Como funciona:</strong> Host manda broadcast "Quem tem o IP X?". Dono desse IP responde com seu MAC.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copiar</button><span class="comment"># Ver a tabela ARP do seu sistema</span>
+<span class="cmd">arp</span> -a           <span class="output"># macOS / Linux</span>
+<span class="cmd">arp</span> -n           <span class="output"># sem resolução de nome</span>
+
+<span class="highlight"># Problema: ARP não tem autenticação</span>
+<span class="comment"># Qualquer host pode enviar um ARP Reply não solicitado</span>
+<span class="comment"># → ARP Spoofing → Man-in-the-Middle na rede local</span></div>
+  </div>
+
+  <div class="sep"></div>
+  <h2>ICMP — Internet Control Message Protocol</h2>
+  <div class="card">
+    <div class="card-header"><span class="tag tag-teoria">teoria</span></div>
+    <p><strong>O que faz:</strong> Mensagens de controle e diagnóstico da rede. Não transporta dados de aplicação.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copiar</button><span class="comment"># Tipos de mensagem ICMP importantes</span>
+Type 0  → Echo Reply   (resposta do ping)
+Type 3  → Unreachable  (destino inacessível)
+Type 8  → Echo Request (o ping em si)
+Type 11 → Time Exceeded (TTL expirou — usado pelo traceroute)
+
+<span class="cmd">ping</span> -c 4 192.168.1.1
+<span class="cmd">traceroute</span> 8.8.8.8
+
+<span class="comment"># Em segurança: ICMP tunneling</span>
+<span class="comment"># Exfiltrar dados dentro de pacotes ping para evadir firewalls</span></div>
+  </div>
+
+  <div class="sep"></div>
+  <h2>SNMP — Simple Network Management Protocol</h2>
+  <div class="card">
+    <div class="card-header"><span class="tag tag-alerta">alta relevância em infra</span></div>
+    <p><strong>O que faz:</strong> Monitoramento e gerenciamento de dispositivos de rede. Você já usou isso no NOC.</p>
+    <p><strong>Versões:</strong> v1/v2c usam "community string" (senha em texto claro). SNMPv3 tem criptografia real.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copiar</button><span class="comment"># Community strings padrão</span>
+<span class="highlight">public</span>   <span class="comment">→ read-only  (acesso de leitura)</span>
+<span class="highlight">private</span>  <span class="comment">→ read-write (acesso de escrita — crítico)</span>
+
+<span class="comment"># Com acesso SNMP você pode extrair:</span>
+<span class="comment"># topologia da rede, IPs, processos, versão do OS</span>
+
+<span class="cmd">brew</span> install net-snmp
+<span class="cmd">snmpwalk</span> <span class="flag">-v2c</span> <span class="flag">-c</span> public 192.168.1.1</div>
+  </div>
+
+  <div class="sep"></div>
+  <h2>HTTP / HTTPS</h2>
+  <div class="card">
+    <div class="card-header"><span class="tag tag-teoria">teoria</span></div>
+    <p><strong>O que faz:</strong> Protocolo de transferência de hipertexto. Toda web roda em cima disso.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copiar</button><span class="comment"># Fazer requisição HTTP manual com netcat</span>
+<span class="cmd">nc</span> alvo.com 80
+<span class="highlight">GET / HTTP/1.0</span>
+<span class="highlight">Host: alvo.com</span>
+<span class="comment"># pressione Enter duas vezes</span>
+
+<span class="comment"># Você vai ver o header de resposta e o HTML cru</span>
+<span class="comment"># O "banner" com versão do servidor fica aqui</span>
+<span class="output">Server: Apache/2.2.14 (Ubuntu)  ← versão antiga = vulnerável</span>
+
+<span class="comment"># Outra forma — mais rápida</span>
+<span class="cmd">curl</span> <span class="flag">-I</span> http://alvo.com</div>
+  </div>
+</div>
+
+<!-- HANDSHAKE -->
+<div id="handshake" class="page">
+  <h1>TCP: Handshake &amp; Flags</h1>
+  <p class="subtitle">O que acontece antes de qualquer dado ser trocado — e como o Nmap usa isso.</p>
+
+  <h2>Three-Way Handshake</h2>
+  <div class="card">
+    <p>Toda conexão TCP começa com 3 mensagens. Entender isso é fundamental para entender o que o Nmap faz quando faz um scan.</p>
+    <div style="background:var(--surface2);border-radius:10px;padding:16px;margin-top:12px">
+      <div class="handshake-grid">
+        <div style="text-align:center">
+          <div style="font-weight:700;font-size:13px;color:var(--accent);padding:8px 16px;background:var(--surface);border-radius:6px;display:inline-block">Cliente (você)</div>
+        </div>
+        <div></div>
+        <div style="text-align:center">
+          <div style="font-weight:700;font-size:13px;color:var(--accent2);padding:8px 16px;background:var(--surface);border-radius:6px;display:inline-block">Servidor</div>
+        </div>
+
+        <div style="text-align:right;padding:16px 0 4px;font-size:12px;font-family:var(--mono);color:var(--muted)">1. Quero conectar</div>
+        <div style="text-align:center;font-size:20px;padding:16px 0 4px">→</div>
+        <div style="padding:16px 0 4px;font-size:12px;font-family:var(--mono)"><span style="color:var(--accent)">SYN</span> <span style="color:var(--muted)">(seq=0)</span></div>
+
+        <div style="text-align:right;padding:4px 0;font-size:12px;font-family:var(--mono)"><span style="color:var(--accent2)">SYN-ACK</span> <span style="color:var(--muted)">(seq=0, ack=1)</span></div>
+        <div style="text-align:center;font-size:20px;padding:4px 0">←</div>
+        <div style="padding:4px 0;font-size:12px;font-family:var(--mono);color:var(--muted)">Ok, pode conectar</div>
+
+        <div style="text-align:right;padding:4px 0 16px;font-size:12px;font-family:var(--mono);color:var(--muted)">Confirmado</div>
+        <div style="text-align:center;font-size:20px;padding:4px 0 16px">→</div>
+        <div style="padding:4px 0 16px;font-size:12px;font-family:var(--mono)"><span style="color:var(--accent4)">ACK</span> <span style="color:var(--muted)">(ack=1)</span></div>
+      </div>
+      <div style="text-align:center;font-size:12px;color:var(--accent2);padding-top:8px;border-top:1px solid var(--border);margin-top:8px">✓ Conexão estabelecida — dados podem fluir</div>
+    </div>
+  </div>
+
+  <h2>Flags TCP — o que cada uma significa</h2>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><span class="tag tag-cmd">SYN</span></div>
+      <p><strong>Synchronize.</strong> Inicia uma conexão. Um pacote SYN sem resposta = porta filtrada (firewall descartou). RST como resposta = porta fechada (host ativo).</p>
+      <p style="color:var(--accent3)"><em>Em segurança:</em> SYN flood — mandar SYN em massa sem completar o handshake, esgotando recursos do servidor (DoS).</p>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="tag tag-cmd">ACK</span></div>
+      <p><strong>Acknowledge.</strong> Confirma recebimento. Todo pacote após o handshake tem ACK setado.</p>
+      <p style="color:var(--accent3)"><em>Em segurança:</em> ACK scan do Nmap tenta descobrir regras de firewall — firewalls stateful dropam ACKs sem SYN prévio.</p>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="tag tag-cmd">RST</span></div>
+      <p><strong>Reset.</strong> Aborta a conexão imediatamente. Resposta RST a um SYN = porta fechada, host ativo.</p>
+      <p style="color:var(--accent3)"><em>Em segurança:</em> RST injection — forçar desconexão de sessões ativas de terceiros.</p>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="tag tag-cmd">FIN</span></div>
+      <p><strong>Finish.</strong> Encerramento gracioso — avisa que não vai mais enviar dados (mas ainda pode receber).</p>
+      <p style="color:var(--accent3)"><em>Em segurança:</em> FIN scan do Nmap — alguns firewalls deixam passar FINs sem rastrear estado.</p>
+    </div>
+  </div>
+
+  <h2>SYN Scan vs Connect Scan</h2>
+  <div class="card">
+    <div class="card-header"><span class="tag tag-alerta">conceito chave do Nmap</span></div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copiar</button><span class="comment"># SYN Scan (-sS) — "stealth scan"</span>
+Cliente → SYN
+Servidor → SYN-ACK  (porta aberta)
+Cliente → <span class="highlight">RST</span>       <span class="comment">← interrompe antes de completar</span>
+<span class="comment"># Nunca estabelece conexão real</span>
+<span class="comment"># Não aparece nos logs de aplicação do servidor</span>
+<span class="comment"># Requer root/sudo</span>
+
+<span class="comment"># Connect Scan (-sT) — scan completo</span>
+Cliente → SYN
+Servidor → SYN-ACK
+Cliente → <span class="highlight">ACK</span>       <span class="comment">← handshake completo</span>
+<span class="comment"># Aparece nos logs — mais barulhento</span>
+<span class="comment"># Funciona sem root</span>
+
+<span class="cmd">sudo nmap</span> <span class="flag">-sS</span> 192.168.1.1    <span class="output"># SYN scan</span>
+<span class="cmd">nmap</span> <span class="flag">-sT</span> 192.168.1.1       <span class="output"># Connect scan (sem root)</span></div>
+  </div>
+
+  <h2>Filtros Wireshark essenciais</h2>
+  <div class="card">
+    <div class="card-header"><span class="tag tag-lab">exercício</span></div>
+    <p>Abra o Wireshark, filtre por <span class="inline-cmd">tcp.flags.syn == 1</span> e acesse qualquer site. Você vai ver o handshake acontecer em tempo real.</p>
+    <div class="code-block"><span class="comment"># Filtros úteis no Wireshark</span>
+tcp.flags.syn == 1          <span class="comment">→ só SYNs</span>
+tcp.flags.reset == 1        <span class="comment">→ conexões resetadas</span>
+icmp                        <span class="comment">→ só ICMP (pings)</span>
+dns                         <span class="comment">→ consultas DNS</span>
+http                        <span class="comment">→ tráfego HTTP</span>
+ip.addr == 192.168.1.1      <span class="comment">→ tráfego de/para IP específico</span>
+tcp.port == 443             <span class="comment">→ porta específica</span></div>
+  </div>
+</div>
+
+<!-- INFRA -->
+<div id="infra" class="page">
+  <h1>Serviços &amp; Infraestrutura</h1>
+  <p class="subtitle">Clica em cada serviço para ver detalhes, comandos de enumeração e vetores comuns.</p>
+
+  <h2>Mapa de Portas — Serviços Críticos</h2>
+  <div class="attack-map">
+    <div class="attack-card" onclick="showService('smb')">
+      <div class="attack-port">445</div>
+      <div class="attack-proto">SMB</div>
+      <div class="attack-vuln">Compartilhamento Windows</div>
+    </div>
+    <div class="attack-card" onclick="showService('ssh')">
+      <div class="attack-port">22</div>
+      <div class="attack-proto">SSH</div>
+      <div class="attack-vuln">Acesso remoto seguro</div>
+    </div>
+    <div class="attack-card" onclick="showService('ftp')">
+      <div class="attack-port">21</div>
+      <div class="attack-proto">FTP</div>
+      <div class="attack-vuln">Transferência de arquivos</div>
+    </div>
+    <div class="attack-card" onclick="showService('snmp')">
+      <div class="attack-port">161</div>
+      <div class="attack-proto">SNMP/UDP</div>
+      <div class="attack-vuln">Gerenciamento de rede</div>
+    </div>
+    <div class="attack-card" onclick="showService('rdp')">
+      <div class="attack-port">3389</div>
+      <div class="attack-proto">RDP</div>
+      <div class="attack-vuln">Desktop remoto Windows</div>
+    </div>
+    <div class="attack-card" onclick="showService('http')">
+      <div class="attack-port">80/443</div>
+      <div class="attack-proto">HTTP/S</div>
+      <div class="attack-vuln">Servidores e painéis web</div>
+    </div>
+  </div>
+
+  <div id="detail-smb" class="detail-panel">
+    <span class="tag tag-alerta" style="display:inline-block;margin-bottom:10px">SMB — Server Message Block</span>
+    <p><strong style="color:var(--text)">O que é:</strong> Protocolo da Microsoft para compartilhamento de arquivos, impressoras e comunicação entre processos em rede Windows.</p>
+    <p><strong style="color:var(--text)">Por que é crítico:</strong> EternalBlue (MS17-010) explorou SMB e foi usado no WannaCry. Fonte de ataques Pass-the-Hash e Kerberoasting.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copiar</button><span class="comment"># Enumeração manual de SMB</span>
+<span class="cmd">smbclient</span> <span class="flag">-L</span> //192.168.1.10 <span class="flag">-N</span>
+<span class="comment"># -L lista compartilhamentos, -N sem senha (anônimo)</span>
+
+<span class="output">Sharename   Type  Comment
+---------   ----  -------
+ADMIN$      Disk  Remote Admin
+C$          Disk  Default share
+IPC$        IPC   Remote IPC
+Backup      Disk  ← isso aqui é suspeito</span>
+
+<span class="comment"># Conectar no compartilhamento "Backup" sem senha</span>
+<span class="cmd">smbclient</span> //192.168.1.10/Backup <span class="flag">-N</span>
+smb: \> <span class="highlight">ls</span>            <span class="comment"># listar arquivos</span>
+smb: \> <span class="highlight">get</span> arquivo.txt  <span class="comment"># baixar arquivo</span></div>
+  </div>
+
+  <div id="detail-ssh" class="detail-panel">
+    <span class="tag tag-lab" style="display:inline-block;margin-bottom:10px">SSH — Secure Shell</span>
+    <p><strong style="color:var(--text)">O que é:</strong> Protocolo de acesso remoto seguro. Substituto do Telnet (que envia tudo em texto claro).</p>
+    <p><strong style="color:var(--text)">Autenticação:</strong> Senha ou chave privada (id_rsa). Se uma chave privada vazar, é acesso direto sem precisar de senha.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copiar</button><span class="comment"># Banner grabbing — ver versão do SSH</span>
+<span class="cmd">nc</span> 192.168.1.10 22
+<span class="output">SSH-2.0-OpenSSH_7.2p1 Ubuntu-4ubuntu2.8</span>
+<span class="comment"># OpenSSH 7.2p1 tem CVEs conhecidos — pesquise no ExploitDB</span>
+
+<span class="comment"># Tentativa de login com usuários comuns</span>
+<span class="cmd">ssh</span> root@192.168.1.10
+<span class="cmd">ssh</span> admin@192.168.1.10
+
+<span class="comment"># Se achar uma chave privada em outro serviço:</span>
+<span class="cmd">chmod</span> 600 id_rsa  <span class="comment"># SSH exige permissão correta na chave</span>
+<span class="cmd">ssh</span> <span class="flag">-i</span> id_rsa usuario@192.168.1.10</div>
+  </div>
+
+  <div id="detail-ftp" class="detail-panel">
+    <span class="tag tag-alerta" style="display:inline-block;margin-bottom:10px">FTP — File Transfer Protocol</span>
+    <p><strong style="color:var(--text)">O que é:</strong> Protocolo antigo de transferência de arquivos. Envia credenciais em texto claro.</p>
+    <p><strong style="color:var(--text)">Anonymous login:</strong> Muitos servidores FTP mal configurados aceitam usuário "anonymous" sem senha — acesso público.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copiar</button><span class="comment"># Tentar anonymous login</span>
+<span class="cmd">ftp</span> 192.168.1.10
+Username: <span class="highlight">anonymous</span>
+Password: <span class="highlight">anonymous</span>
+<span class="output">230 Login successful.</span>
+
+ftp> <span class="highlight">ls</span>          <span class="comment"># listar arquivos</span>
+ftp> <span class="highlight">binary</span>      <span class="comment"># modo binário para arquivos não-texto</span>
+ftp> <span class="highlight">get</span> arquivo  <span class="comment"># baixar arquivo</span>
+
+<span class="comment"># FTP usa porta 21 para controle e porta 20 para dados</span>
+<span class="comment"># Modo passivo (PASV) abre porta aleatória — importa para firewall</span></div>
+  </div>
+
+  <div id="detail-snmp" class="detail-panel">
+    <span class="tag tag-alerta" style="display:inline-block;margin-bottom:10px">SNMP — Simple Network Management Protocol</span>
+    <p><strong style="color:var(--text)">Você já conhece pelo NOC.</strong> Em modo ofensivo, SNMP com community string "public" é uma mina de informações sobre a infraestrutura inteira.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copiar</button><span class="cmd">brew</span> install net-snmp
+
+<span class="comment"># Caminhar pela MIB inteira</span>
+<span class="cmd">snmpwalk</span> <span class="flag">-v2c</span> <span class="flag">-c</span> public 192.168.1.1
+
+<span class="comment"># OIDs úteis para extrair</span>
+1.3.6.1.2.1.1.1.0    → descrição do sistema (versão OS)
+1.3.6.1.2.1.1.5.0    → hostname
+1.3.6.1.2.1.4.20     → tabela de endereços IP
+1.3.6.1.2.1.6.13     → conexões TCP ativas
+1.3.6.1.2.1.25.4.2   → processos rodando
+
+<span class="cmd">snmpwalk</span> <span class="flag">-v2c</span> <span class="flag">-c</span> public 192.168.1.1 1.3.6.1.2.1.1.1.0
+<span class="output">sysDescr.0 = STRING: Linux servidor 4.15.0 #1 SMP x86_64</span></div>
+  </div>
+
+  <div id="detail-rdp" class="detail-panel">
+    <span class="tag tag-cmd" style="display:inline-block;margin-bottom:10px">RDP — Remote Desktop Protocol</span>
+    <p><strong style="color:var(--text)">O que é:</strong> Protocolo da Microsoft para acesso gráfico remoto ao Windows. Muito comum em ambientes corporativos.</p>
+    <p><strong style="color:var(--text)">Risco:</strong> RDP exposto diretamente na internet é alvo constante de brute force. BlueKeep (CVE-2019-0708) foi crítico.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copiar</button><span class="comment"># Verificar se RDP está aberto</span>
+<span class="cmd">nmap</span> <span class="flag">-p</span> 3389 <span class="flag">-sV</span> 192.168.1.10
+<span class="output">3389/tcp open  ms-wbt-server Microsoft Terminal Services</span>
+
+<span class="comment"># Verificar vulnerabilidade BlueKeep com script Nmap</span>
+<span class="cmd">nmap</span> <span class="flag">--script</span> rdp-vuln-ms12-020 192.168.1.10
+
+<span class="comment"># No macOS: Microsoft Remote Desktop (App Store)</span></div>
+  </div>
+
+  <div id="detail-http" class="detail-panel">
+    <span class="tag tag-teoria" style="display:inline-block;margin-bottom:10px">HTTP/S — Painéis e Servidores Web</span>
+    <p><strong style="color:var(--text)">Em infra:</strong> Painéis de gerenciamento (Jenkins, Grafana, Kibana, pgAdmin) frequentemente ficam expostos em portas alternativas sem autenticação adequada.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copiar</button><span class="comment"># Varredura de portas web comuns</span>
+<span class="cmd">nmap</span> <span class="flag">-p</span> 80,443,8080,8443,8888,3000,9090 <span class="flag">-sV</span> 192.168.1.10
+
+<span class="comment"># Banner grabbing</span>
+<span class="cmd">curl</span> <span class="flag">-I</span> http://192.168.1.10
+<span class="output">HTTP/1.1 200 OK
+Server: nginx/1.14.0  ← versão exposta</span>
+
+<span class="comment"># Requisição manual com netcat</span>
+<span class="cmd">nc</span> 192.168.1.10 80
+<span class="highlight">GET / HTTP/1.0</span>
+<span class="highlight">Host: 192.168.1.10</span></div>
+  </div>
+</div>
+
+<!-- LAB -->
+<div id="lab" class="page">
+  <h1>Laboratório Prático</h1>
+  <p class="subtitle">Exercícios progressivos. Marque conforme for completando.</p>
+  <div class="progress-bar">
+    <div class="progress-fill" id="lab-progress" style="width:0%"></div>
+  </div>
+  <p id="lab-status" style="font-size:12px;color:var(--muted)">0 de 12 exercícios concluídos</p>
+
+  <h2>Fase 1 — Reconhecimento local <span class="badge badge-easy">iniciante</span></h2>
+  <div class="card">
+    <ul class="checklist">
+      <li>
+        <div class="check" onclick="tick(this)"></div>
+        <div>
+          <strong>Ver sua tabela ARP</strong><br>
+          <span style="color:var(--muted);font-size:12px">Quais IPs e MACs sua máquina conhece na rede local.</span>
+          <div class="code-block" style="margin-top:8px"><button class="copy-btn" onclick="copyCode(this)">copiar</button><span class="cmd">arp</span> -a
+<span class="comment"># Lista IPs com MACs correspondentes da rede local</span>
+<span class="output"># gateway.local (192.168.1.1) at aa:bb:cc:dd:ee:ff on en0</span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check" onclick="tick(this)"></div>
+        <div>
+          <strong>Traçar rota até o Google</strong><br>
+          <span style="color:var(--muted);font-size:12px">Ver cada salto (hop) entre você e 8.8.8.8. Cada linha é um roteador.</span>
+          <div class="code-block" style="margin-top:8px"><button class="copy-btn" onclick="copyCode(this)">copiar</button><span class="cmd">traceroute</span> 8.8.8.8
+<span class="output"># 1  192.168.1.1 (seu gateway)
+# 2  10.x.x.x   (roteador da operadora)
+# ...</span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check" onclick="tick(this)"></div>
+        <div>
+          <strong>DNS lookup manual</strong><br>
+          <span style="color:var(--muted);font-size:12px">Resolver domínios e ver todos os tipos de registro.</span>
+          <div class="code-block" style="margin-top:8px"><button class="copy-btn" onclick="copyCode(this)">copiar</button><span class="cmd">dig</span> google.com ANY
+<span class="cmd">dig</span> +short google.com A
+<span class="cmd">nslookup</span> -type=MX google.com</div>
+        </div>
+      </li>
+      <li>
+        <div class="check" onclick="tick(this)"></div>
+        <div>
+          <strong>Instalar Nmap no macOS</strong><br>
+          <span style="color:var(--muted);font-size:12px">Ferramenta principal de scanning. Instalar e confirmar.</span>
+          <div class="code-block" style="margin-top:8px"><button class="copy-btn" onclick="copyCode(this)">copiar</button><span class="cmd">brew</span> install nmap
+<span class="cmd">nmap</span> <span class="flag">--version</span></div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <h2>Fase 2 — Scanning e Enumeração <span class="badge badge-easy">iniciante</span></h2>
+  <div class="card">
+    <ul class="checklist">
+      <li>
+        <div class="check" onclick="tick(this)"></div>
+        <div>
+          <strong>Escanear o gateway da sua rede</strong><br>
+          <span style="color:var(--muted);font-size:12px">Ver o que o roteador da sua casa está expondo.</span>
+          <div class="code-block" style="margin-top:8px"><button class="copy-btn" onclick="copyCode(this)">copiar</button><span class="comment"># Descobrir seu gateway</span>
+<span class="cmd">route</span> -n get default   <span class="output"># macOS</span>
+
+<span class="comment"># Escanear o gateway (ex: 192.168.1.1)</span>
+<span class="cmd">nmap</span> <span class="flag">-sT</span> <span class="flag">-sV</span> 192.168.1.1
+<span class="comment"># O que observar: porta 80 = painel web, 22 = SSH, 23 = Telnet!</span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check" onclick="tick(this)"></div>
+        <div>
+          <strong>Descobrir hosts ativos na rede local</strong><br>
+          <span style="color:var(--muted);font-size:12px">Host discovery — quem está online no /24.</span>
+          <div class="code-block" style="margin-top:8px"><button class="copy-btn" onclick="copyCode(this)">copiar</button><span class="cmd">nmap</span> <span class="flag">-sn</span> 192.168.1.0/24
+<span class="comment"># -sn = ping scan sem port scan</span>
+<span class="output"># Nmap scan report for 192.168.1.1
+# Host is up (0.002s latency).</span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check" onclick="tick(this)"></div>
+        <div>
+          <strong>Banner grabbing com Netcat</strong><br>
+          <span style="color:var(--muted);font-size:12px">Conectar manualmente numa porta e ver o que o serviço responde.</span>
+          <div class="code-block" style="margin-top:8px"><button class="copy-btn" onclick="copyCode(this)">copiar</button><span class="cmd">brew</span> install netcat
+
+<span class="comment"># Conectar na porta 80 e fazer requisição manual</span>
+<span class="cmd">nc</span> google.com 80
+<span class="highlight">GET / HTTP/1.0</span>
+<span class="highlight">Host: google.com</span>
+<span class="comment"># Enter duas vezes — você vê o HTML + headers do servidor</span></div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <h2>Fase 3 — Wireshark e Análise de Tráfego <span class="badge badge-med">intermediário</span></h2>
+  <div class="card">
+    <ul class="checklist">
+      <li>
+        <div class="check" onclick="tick(this)"></div>
+        <div>
+          <strong>Capturar um handshake TCP</strong><br>
+          <span style="color:var(--muted);font-size:12px">Ver SYN, SYN-ACK e ACK acontecendo em tempo real.</span>
+          <div class="code-block" style="margin-top:8px"><span class="comment"># 1. Wireshark → selecione interface en0 → Start</span>
+<span class="comment"># 2. No terminal:</span>
+<span class="cmd">curl</span> http://example.com
+<span class="comment"># 3. No Wireshark filtre:</span>
+<span class="highlight">tcp and ip.addr == 93.184.216.34</span>
+<span class="comment"># Você verá: SYN → SYN-ACK → ACK → HTTP → FIN</span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check" onclick="tick(this)"></div>
+        <div>
+          <strong>Capturar consulta DNS</strong><br>
+          <span style="color:var(--muted);font-size:12px">Ver a query e a resposta com o IP resolvido.</span>
+          <div class="code-block" style="margin-top:8px"><span class="comment"># Wireshark, filtre: dns</span>
+<span class="cmd">dig</span> stackoverflow.com A
+<span class="comment"># Veja: Query A stackoverflow.com → Response 151.101.x.x</span></div>
+        </div>
+      </li>
+      <li>
+        <div class="check" onclick="tick(this)"></div>
+        <div>
+          <strong>Ver scan Nmap no Wireshark</strong><br>
+          <span style="color:var(--muted);font-size:12px">Capturar tráfego enquanto faz um scan. Ver os SYNs em massa.</span>
+          <div class="code-block" style="margin-top:8px"><span class="comment"># 1. Wireshark capturando na interface lo0 (loopback)</span>
+<span class="comment"># 2. No terminal:</span>
+<span class="cmd">nmap</span> <span class="flag">-sT</span> 127.0.0.1
+<span class="comment"># Veja: centenas de SYNs rápidos, RSTs para portas fechadas</span></div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <h2>Fase 4 — Primeiro Lab Real <span class="badge badge-med">intermediário</span></h2>
+  <div class="card">
+    <ul class="checklist">
+      <li>
+        <div class="check" onclick="tick(this)"></div>
+        <div>
+          <strong>Criar conta no TryHackMe e completar "Tutorial"</strong><br>
+          <span style="color:var(--muted);font-size:12px">Plataforma gamificada. A sala Tutorial ensina a usar o OpenVPN deles para conectar nos labs.</span>
+          <div class="scenario-box" style="margin-top:8px">
+            <div class="scenario-title">próximas salas recomendadas</div>
+            <p style="margin:0;font-size:12px;color:var(--muted)">1. Trilha "Pre-Security" (gratuita)<br>2. "Network Fundamentals"<br>3. "What is Networking?" → "Intro to LAN" → "OSI Model"</p>
+          </div>
+        </div>
+      </li>
+      <li>
+        <div class="check" onclick="tick(this)"></div>
+        <div>
+          <strong>Subir primeiro alvo com Docker</strong><br>
+          <span style="color:var(--muted);font-size:12px">Docker Desktop (Apple Silicon) + DVWA para praticar localmente.</span>
+          <div class="code-block" style="margin-top:8px"><button class="copy-btn" onclick="copyCode(this)">copiar</button><span class="comment"># Instalar Docker Desktop — docker.com/products/docker-desktop</span>
+<span class="comment"># Versão Apple Chip (M1/M2/M3)</span>
+
+<span class="comment"># Subir DVWA</span>
+<span class="cmd">docker</span> run <span class="flag">--rm -p</span> 80:80 vulnerables/web-dvwa
+<span class="comment"># Acesse: http://localhost</span>
+<span class="comment"># Login: admin / password</span>
+<span class="comment"># Agora você tem um alvo local para praticar</span></div>
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<!-- ROADMAP -->
+<div id="roadmap" class="page">
+  <h1>Roadmap de Estudo</h1>
+  <p class="subtitle">Sequência pensada pro seu perfil — NOC + Cisco/Fortinet + interesse em infra ofensiva.</p>
+
+  <div class="card">
+    <div class="roadmap-step">
+      <div class="step-circle step-current">1</div>
+      <div class="step-content">
+        <h4>Fundamentos de rede — reorientação <span class="badge badge-easy">agora</span></h4>
+        <p>Você já tem a base operacional. Aqui o foco é entender os protocolos por dentro (este guia). Use Wireshark para ver o que você já conhece pelo nome. Duração sugerida: 2–3 semanas.</p>
+        <p style="margin-top:6px"><strong style="color:var(--text)">Recursos:</strong> Este guia + Wireshark na sua rede + Professor Messer (YouTube) para reforçar conceitos.</p>
+      </div>
+    </div>
+    <div class="roadmap-step">
+      <div class="step-circle step-todo">2</div>
+      <div class="step-content">
+        <h4>Linux com olhos de atacante <span class="badge badge-easy">semana 3–5</span></h4>
+        <p>Você usa Debian — agora aprende a olhar para um sistema Linux procurando o que pode ser explorado. Permissões SUID, crontab, processos, chaves SSH deixadas em disco.</p>
+        <p style="margin-top:6px"><strong style="color:var(--text)">Recurso:</strong> OverTheWire: Bandit — gratuito, online, 34 níveis progressivos via SSH. Sem lab necessário.</p>
+      </div>
+    </div>
+    <div class="roadmap-step">
+      <div class="step-circle step-todo">3</div>
+      <div class="step-content">
+        <h4>TryHackMe — trilha Jr. Pentester <span class="badge badge-med">mês 2</span></h4>
+        <p>Salas guiadas com teoria + lab integrado. Foco nas salas de enumeração de rede e serviços (SMB, FTP, SSH, SNMP). Sem precisar configurar nada localmente.</p>
+        <p style="margin-top:6px"><strong style="color:var(--text)">Salas chave:</strong> Network Services, Network Services 2, Nmap, Metasploit Intro.</p>
+      </div>
+    </div>
+    <div class="roadmap-step">
+      <div class="step-circle step-todo">4</div>
+      <div class="step-content">
+        <h4>Primeira máquina no Hack The Box <span class="badge badge-med">mês 3</span></h4>
+        <p>HTB tem máquinas Easy com foco em serviços de rede. Comece pelas aposentadas com writeups disponíveis — leia o writeup após tentar sozinho, não antes.</p>
+        <p style="margin-top:6px"><strong style="color:var(--text)">Máquinas de início:</strong> Lame, Legacy, Blue — todas têm SMB como vetor e são clássicas.</p>
+      </div>
+    </div>
+    <div class="roadmap-step">
+      <div class="step-circle step-todo">5</div>
+      <div class="step-content">
+        <h4>eJPT — primeira certificação prática <span class="badge badge-med">mês 4–5</span></h4>
+        <p>eLearnSecurity Junior Penetration Tester. Prova prática de 48h, abrange exatamente o que você está estudando: enumeração de rede, serviços e exploração básica de infra.</p>
+        <p style="margin-top:6px"><strong style="color:var(--text)">Por que essa:</strong> Valida o caminho, é acessível, e o conteúdo gratuito do INE cobre boa parte do estudo.</p>
+      </div>
+    </div>
+    <div class="roadmap-step" style="border-bottom:none">
+      <div class="step-circle step-todo">6</div>
+      <div class="step-content">
+        <h4>Active Directory — o nível corporativo <span class="badge badge-hard">mês 6+</span></h4>
+        <p>Onde a maioria dos pentests corporativos realmente acontece. Pass-the-Hash, Kerberoasting, BloodHound para mapear privilégios. É aqui que o background de redes vira vantagem real.</p>
+        <p style="margin-top:6px"><strong style="color:var(--text)">Recursos:</strong> TCM Security — Practical Ethical Hacking. HTB Pro Labs: Offshore.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>Recursos gratuitos essenciais</h2>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><span class="tag tag-lab">prática</span></div>
+      <p><strong>TryHackMe.com</strong> — Gamificado, guiado, sem configurar lab. Ótimo ponto de entrada.</p>
+      <p><strong>HackTheBox.com</strong> — Mais desafiador. HTB Academy tem módulos gratuitos.</p>
+      <p><strong>OverTheWire.org</strong> — Bandit para Linux. Wargames gratuitos no browser.</p>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="tag tag-teoria">teoria</span></div>
+      <p><strong>Professor Messer (YouTube)</strong> — CompTIA Network+ e Security+ grátis e muito bem explicados.</p>
+      <p><strong>IppSec (YouTube)</strong> — Walkthroughs de máquinas HTB. Aprende vendo profissional pensar.</p>
+      <p><strong>GTFOBins.github.io</strong> — Referência de escalonamento de privilégios Linux.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="tag tag-alerta">mindset</span></div>
+    <p>Não tente avançar de fase antes de estar confortável na anterior. Travou numa máquina por mais de 2h? Leia o writeup, entenda o porquê, e tente uma nova máquina do zero. O objetivo desta fase não é velocidade — é construir a intuição de como sistemas quebram.</p>
+  </div>
+</div>
+
+<script>
+let doneCount = 0;
+const total = 12;
+
+function goto(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    if(b.getAttribute('onclick') && b.getAttribute('onclick').includes("'"+id+"'")) b.classList.add('active');
+  });
+  window.scrollTo(0,0);
+}
+
+function toggleLayer(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+function showService(id) {
+  document.querySelectorAll('.detail-panel').forEach(p => {
+    if(p.id !== 'detail-'+id) p.classList.remove('open');
+  });
+  const panel = document.getElementById('detail-'+id);
+  if(panel) panel.classList.toggle('open');
+}
+
+function tick(el) {
+  const wasDone = el.classList.contains('done');
+  el.classList.toggle('done');
+  el.textContent = el.classList.contains('done') ? '✓' : '';
+  doneCount += wasDone ? -1 : 1;
+  if(doneCount < 0) doneCount = 0;
+  const pct = Math.round((doneCount/total)*100);
+  document.getElementById('lab-progress').style.width = pct+'%';
+  document.getElementById('lab-status').textContent = doneCount+' de '+total+' exercícios concluídos';
+}
+
+function copyCode(btn) {
+  const block = btn.parentElement;
+  const clone = block.cloneNode(true);
+  clone.querySelectorAll('.copy-btn').forEach(b => b.remove());
+  const text = clone.innerText.trim();
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'copiado!';
+    setTimeout(() => btn.textContent = 'copiar', 1500);
+  });
+}
+</script>
+</body>
+</html>
